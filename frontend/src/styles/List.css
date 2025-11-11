@@ -1,0 +1,14 @@
+.restaurant-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.restaurant-card {
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem;
+  background: #f7f7f7;
+  border-radius: 8px;
+}

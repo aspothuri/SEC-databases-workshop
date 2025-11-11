@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "name": "Pasta Palace",
+    "address": "123 Noodle Street",
+    "menuItems": [
+      {
+        "id": 1,
+        "name": "Spaghetti",
+        "description": "Classic with marinara",
+        "price": 10.99
+      },
+      {
+        "id": 2,
+        "name": "Fettuccine Alfredo",
+        "description": "Creamy white sauce",
+        "price": 12.99
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Burger Barn",
+    "address": "456 Bun Blvd",
+    "menuItems": [
+      {
+        "id": 1,
+        "name": "Classic Burger",
+        "description": "Beef patty with lettuce",
+        "price": 8.99
+      }
+    ]
+  },
+  {
+    "id": 1762893326014,
+    "name": "Burrito Booboo",
+    "address": "314 noodel poop",
+    "menuItems": [
+      {
+        "name": "poop",
+        "description": "22",
+        "price": 2,
+        "id": 1762893329394
+      }
+    ]
+  }
+]
