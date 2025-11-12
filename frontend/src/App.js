@@ -12,19 +12,28 @@ export default function App() {
   const [viewing, setViewing] = useState(null);
 
   useEffect(() => {
-    async function load(){
-      try{
-        const res = await fetch('http://localhost:3001/restaurants')
-        if (!res.ok) throw new Error('fetch')
-        const json = await res.json()
-        setRestaurants(json)
-        setFiltered(json)
-      }catch(e){
-        setRestaurants([])
-        setFiltered([])
+    const fetchGraph = async (query, variables) => {
+      const res = await fetch("http://localhost:4000/graphql", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query, variables }),
+      });
+      const json = await res.json();
+      if (json.errors) throw new Error("GraphQL error");
+      return json.data;
+    };
+
+    (async () => {
+      try {
+        const q = `query { restaurants { id name address menuItems { id name description price } } }`;
+        const data = await fetchGraph(q);
+        setRestaurants(data.restaurants || []);
+        setFiltered(data.restaurants || []);
+      } catch (e) {
+        setRestaurants([]);
+        setFiltered([]);
       }
-    }
-    load()
+    })();
   }, []);
 
   const handleSearch = (query) => {
@@ -35,28 +44,61 @@ export default function App() {
   };
 
   const handleAddRestaurant = (newRestaurant) => {
-    (async ()=>{
-      try{
-        const res = await fetch('http://localhost:3001/restaurants',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(newRestaurant)})
-        const saved = await res.json()
-        setRestaurants(prev => [...prev, saved])
-        setFiltered(prev => [...prev, saved])
-      }catch(e){
+    (async () => {
+      const mutation = `mutation($input: RestaurantInput!) { createRestaurant(input: $input) { id name address menuItems { id name description price } } }`;
+      try {
+        const input = {
+          name: newRestaurant.name,
+          address: newRestaurant.address,
+          menuItems: (newRestaurant.menuItems || []).map((m) => ({ name: m.name, description: m.description, price: parseFloat(m.price) || 0 })),
+        };
+        const res = await fetch("http://localhost:4000/graphql", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: mutation, variables: { input } }),
+        });
+        const json = await res.json();
+        if (json.errors) {
+          console.warn("create errors", json.errors);
+          return;
+        }
+        const saved = json.data.createRestaurant;
+        setRestaurants((prev) => [...prev, saved]);
+        setFiltered((prev) => [...prev, saved]);
+        setEditing(null);
+      } catch (e) {
+        console.error(e);
       }
-    })()
+    })();
   };
 
   const handleEditRestaurant = (updated) => {
-    (async ()=>{
-      try{
-        const res = await fetch(`http://localhost:3001/restaurants/${updated.id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(updated)})
-        const saved = await res.json()
-        setRestaurants(prev => prev.map(r => r.id === saved.id ? saved : r))
-        setFiltered(prev => prev.map(r => r.id === saved.id ? saved : r))
-        setEditing(null)
-      }catch(e){
+    (async () => {
+      const mutation = `mutation($id: ID!, $input: RestaurantInput!) { updateRestaurant(id: $id, input: $input) { id name address menuItems { id name description price } } }`;
+      try {
+        const input = {
+          name: updated.name,
+          address: updated.address,
+          menuItems: (updated.menuItems || []).map((m) => ({ name: m.name, description: m.description, price: parseFloat(m.price) || 0 })),
+        };
+        const res = await fetch("http://localhost:4000/graphql", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: mutation, variables: { id: updated.id, input } }),
+        });
+        const json = await res.json();
+        if (json.errors) {
+          console.warn("update errors", json.errors);
+          return;
+        }
+        const saved = json.data.updateRestaurant;
+        setRestaurants((prev) => prev.map((r) => (r.id === saved.id ? saved : r)));
+        setFiltered((prev) => prev.map((r) => (r.id === saved.id ? saved : r)));
+        setEditing(null);
+      } catch (e) {
+        console.error(e);
       }
-    })()
+    })();
   };
 
   const handleViewRestaurant = (r) => {
